@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import { apiRoutes } from "@/api/routes"
 import { api } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { connectionLabel, formatMonthYear } from "@/lib/format"
@@ -32,7 +33,7 @@ export function ProfilePage() {
     if (!id) return
     setStatus("loading")
     try {
-      setProfile(await api<Profile>(`/api/users/${id}`))
+      setProfile(await api<Profile>(apiRoutes.user(id)))
       setStatus("ready")
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Could not load this profile")
@@ -187,7 +188,7 @@ function Section({
 
 async function removeSkill(id: string, reload: () => Promise<void>) {
   try {
-    await api(`/api/users/me/skills/${id}`, { method: "DELETE" })
+    await api(apiRoutes.skill(id), { method: "DELETE" })
     await reload()
   } catch (error) {
     toast.error(error instanceof Error ? error.message : "Could not remove the skill")
@@ -216,7 +217,7 @@ function IntroEditor({ profile, onSaved }: { profile: Profile; onSaved: () => vo
     event.preventDefault()
     setBusy(true)
     try {
-      await api("/api/users/me", {
+      await api(apiRoutes.me, {
         method: "PATCH",
         body: JSON.stringify({ full_name: fullName, headline, location, about }),
       })
@@ -296,12 +297,12 @@ function ExperienceEditor({
     }
     try {
       if (experience) {
-        await api(`/api/users/me/experiences/${experience.id}`, {
+        await api(apiRoutes.experience(experience.id), {
           method: "PATCH",
           body: JSON.stringify(payload),
         })
       } else {
-        await api("/api/users/me/experiences", { method: "POST", body: JSON.stringify(payload) })
+        await api(apiRoutes.experiences, { method: "POST", body: JSON.stringify(payload) })
       }
       setOpen(false)
       onSaved()
@@ -316,7 +317,7 @@ function ExperienceEditor({
     if (!experience) return
     setBusy(true)
     try {
-      await api(`/api/users/me/experiences/${experience.id}`, { method: "DELETE" })
+      await api(apiRoutes.experience(experience.id), { method: "DELETE" })
       setOpen(false)
       onSaved()
     } catch (error) {
@@ -416,12 +417,12 @@ function EducationEditor({
     }
     try {
       if (education) {
-        await api(`/api/users/me/educations/${education.id}`, {
+        await api(apiRoutes.education(education.id), {
           method: "PATCH",
           body: JSON.stringify(payload),
         })
       } else {
-        await api("/api/users/me/educations", { method: "POST", body: JSON.stringify(payload) })
+        await api(apiRoutes.educations, { method: "POST", body: JSON.stringify(payload) })
       }
       setOpen(false)
       onSaved()
@@ -436,7 +437,7 @@ function EducationEditor({
     if (!education) return
     setBusy(true)
     try {
-      await api(`/api/users/me/educations/${education.id}`, { method: "DELETE" })
+      await api(apiRoutes.education(education.id), { method: "DELETE" })
       setOpen(false)
       onSaved()
     } catch (error) {
@@ -500,7 +501,7 @@ function SkillAdder({ onSaved }: { onSaved: () => void }) {
     event.preventDefault()
     setBusy(true)
     try {
-      await api("/api/users/me/skills", { method: "POST", body: JSON.stringify({ name }) })
+      await api(apiRoutes.skills, { method: "POST", body: JSON.stringify({ name }) })
       setName("")
       setOpen(false)
       onSaved()

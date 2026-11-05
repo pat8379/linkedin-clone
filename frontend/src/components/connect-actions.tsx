@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
+import { apiRoutes } from "@/api/routes"
 import { api } from "@/lib/api"
 import type { ConnectionState } from "@/lib/types"
 
@@ -35,7 +36,7 @@ export function ConnectActions({
 
   if (!connection || connection.status === "declined") {
     return (
-      <Button size={size} disabled={busy} onClick={() => run("/api/connections", "POST", { user_id: userId })}>
+      <Button size={size} disabled={busy} onClick={() => run(apiRoutes.connections, "POST", { user_id: userId })}>
         Connect
       </Button>
     )
@@ -52,14 +53,14 @@ export function ConnectActions({
   if (connection.status === "pending" && connection.direction === "incoming") {
     return (
       <div className="flex gap-2">
-        <Button size={size} disabled={busy} onClick={() => run(`/api/connections/${connection.id}/accept`, "POST")}>
+        <Button size={size} disabled={busy} onClick={() => run(apiRoutes.acceptConnection(connection.id), "POST")}>
           Accept
         </Button>
         <Button
           size={size}
           variant="outline"
           disabled={busy}
-          onClick={() => run(`/api/connections/${connection.id}/decline`, "POST")}
+          onClick={() => run(apiRoutes.declineConnection(connection.id), "POST")}
         >
           Decline
         </Button>

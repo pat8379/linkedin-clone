@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, LoadingCards } from "@/components/states"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { apiRoutes } from "@/api/routes"
 import { api } from "@/lib/api"
 import type { ConnectionPeer } from "@/lib/types"
 
@@ -20,8 +21,8 @@ export function NetworkPage() {
     setStatus("loading")
     try {
       const [pending, accepted] = await Promise.all([
-        api<{ incoming: ConnectionPeer[]; outgoing: ConnectionPeer[] }>("/api/connections?status=pending"),
-        api<{ connections: ConnectionPeer[] }>("/api/connections?status=accepted"),
+        api<{ incoming: ConnectionPeer[]; outgoing: ConnectionPeer[] }>(apiRoutes.connectionsByStatus("pending")),
+        api<{ connections: ConnectionPeer[] }>(apiRoutes.connectionsByStatus("accepted")),
       ])
       setIncoming(pending.incoming)
       setOutgoing(pending.outgoing)
@@ -67,8 +68,8 @@ export function NetworkPage() {
                   <div key={item.id} className="flex flex-wrap items-center justify-between gap-3">
                     <PersonLine person={item} />
                     <div className="flex gap-2">
-                      <Button onClick={() => void act(`/api/connections/${item.id}/accept`, "POST")}>Accept</Button>
-                      <Button variant="outline" onClick={() => void act(`/api/connections/${item.id}/decline`, "POST")}>
+                      <Button onClick={() => void act(apiRoutes.acceptConnection(item.id), "POST")}>Accept</Button>
+                      <Button variant="outline" onClick={() => void act(apiRoutes.declineConnection(item.id), "POST")}>
                         Decline
                       </Button>
                     </div>
@@ -84,7 +85,7 @@ export function NetworkPage() {
                 {outgoing.map((item) => (
                   <div key={item.id} className="flex flex-wrap items-center justify-between gap-3">
                     <PersonLine person={item} />
-                    <Button variant="outline" onClick={() => void act(`/api/connections/${item.id}`, "DELETE")}>
+                    <Button variant="outline" onClick={() => void act(apiRoutes.connection(item.id), "DELETE")}>
                       Withdraw
                     </Button>
                   </div>
@@ -105,7 +106,7 @@ export function NetworkPage() {
                 {connections.map((item) => (
                   <div key={item.id} className="flex flex-wrap items-center justify-between gap-3">
                     <PersonLine person={item} />
-                    <Button variant="outline" onClick={() => void act(`/api/connections/${item.id}`, "DELETE")}>
+                    <Button variant="outline" onClick={() => void act(apiRoutes.connection(item.id), "DELETE")}>
                       Remove
                     </Button>
                   </div>

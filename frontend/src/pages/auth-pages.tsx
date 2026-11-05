@@ -4,6 +4,7 @@ import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
+import { apiRoutes } from "@/api/routes"
 import { api } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import type { AuthResponse } from "@/lib/types"
@@ -48,7 +49,7 @@ export function LoginPage() {
     event.preventDefault()
     setBusy(true)
     try {
-      const result = await api<AuthResponse>("/api/auth/login", {
+      const result = await api<AuthResponse>(apiRoutes.auth.login, {
         method: "POST",
         body: JSON.stringify({ email, password }),
       })
@@ -64,7 +65,7 @@ export function LoginPage() {
   async function useSample() {
     setBusy(true)
     try {
-      const result = await api<AuthResponse>("/api/auth/demo", { method: "POST" })
+      const result = await api<AuthResponse>(apiRoutes.auth.demo, { method: "POST" })
       loginWith(result)
       navigate("/")
     } catch (error) {
@@ -128,7 +129,7 @@ export function RegisterPage() {
     event.preventDefault()
     setBusy(true)
     try {
-      const result = await api<AuthResponse>("/api/auth/register", {
+      const result = await api<AuthResponse>(apiRoutes.auth.register, {
         method: "POST",
         body: JSON.stringify({ full_name: fullName, email, password }),
       })

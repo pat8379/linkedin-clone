@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Textarea } from "@/components/ui/textarea"
+import { apiRoutes } from "@/api/routes"
 import { api } from "@/lib/api"
 import { useAuth } from "@/lib/auth"
 import { connectionLabel, formatWhen } from "@/lib/format"
@@ -58,7 +59,7 @@ function Comments({
   const load = useCallback(async () => {
     setError(null)
     try {
-      setComments(await api<Comment[]>(`/api/posts/${post.id}/comments`))
+      setComments(await api<Comment[]>(apiRoutes.postComments(post.id)))
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load comments")
     }
@@ -73,7 +74,7 @@ function Comments({
     if (!body.trim()) return
     setBusy(true)
     try {
-      const created = await api<Comment>(`/api/posts/${post.id}/comments`, {
+      const created = await api<Comment>(apiRoutes.postComments(post.id), {
         method: "POST",
         body: JSON.stringify({ body }),
       })
@@ -89,7 +90,7 @@ function Comments({
 
   async function remove(id: string) {
     try {
-      await api(`/api/comments/${id}`, { method: "DELETE" })
+      await api(apiRoutes.comment(id), { method: "DELETE" })
       setComments((current) => (current ?? []).filter((comment) => comment.id !== id))
       onDelta(-1)
     } catch (err) {
@@ -162,7 +163,7 @@ function PostCard({
   async function toggleLike() {
     setBusy(true)
     try {
-      const next = await api<{ like_count: number; liked_by_me: boolean }>(`/api/posts/${post.id}/like`, {
+      const next = await api<{ like_count: number; liked_by_me: boolean }>(apiRoutes.postLike(post.id), {
         method: post.liked_by_me ? "DELETE" : "POST",
       })
       onChange({ ...post, ...next })
@@ -175,7 +176,7 @@ function PostCard({
 
   async function remove() {
     try {
-      await api(`/api/posts/${post.id}`, { method: "DELETE" })
+      await api(apiRoutes.post(post.id), { method: "DELETE" })
       onChange({ ...post, id: "" })
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not delete the post")
@@ -257,7 +258,7 @@ export function HomePage() {
     if (!user) return
     setProfileError(null)
     try {
-      setProfile(await api<Profile>(`/api/users/${user.id}`))
+      setProfile(await api<Profile>(apiRoutes.user(user.id)))
     } catch (error) {
       setProfileError(error instanceof Error ? error.message : "Could not load your profile")
     }
@@ -266,7 +267,7 @@ export function HomePage() {
   const loadFeed = useCallback(async () => {
     setFeedState("loading")
     try {
-      const result = await api<{ items: Post[] }>(`/api/feed?limit=${PAGE}`)
+      const result = await api<{ items: Post[] }>(apiRoutes.feed(PAGE))
       setPosts(result.items)
       setHasMore(result.items.length === PAGE)
       setFeedState("ready")
@@ -279,7 +280,7 @@ export function HomePage() {
   async function loadMore() {
     setLoadingMore(true)
     try {
-      const result = await api<{ items: Post[] }>(`/api/feed?limit=${PAGE}&offset=${posts.length}`)
+      const result = await api<{ items: Post[] }>(apiRoutes.feed(PAGE, posts.length))
       setPosts((current) => [...current, ...result.items])
       setHasMore(result.items.length === PAGE)
     } catch (error) {
@@ -292,7 +293,7 @@ export function HomePage() {
   const loadSuggestions = useCallback(async () => {
     setSuggestState("loading")
     try {
-      setSuggestions(await api<PersonCard[]>("/api/people/suggestions?limit=8"))
+      setSuggestions(await api<PersonCard[]>(apiRoutes.suggestions(8)))
       setSuggestState("ready")
     } catch (error) {
       setSuggestError(error instanceof Error ? error.message : "Could not load suggestions")
@@ -311,7 +312,7 @@ export function HomePage() {
     if (!draft.trim()) return
     setPosting(true)
     try {
-      const created = await api<Post>("/api/posts", {
+      const created = await api<Post>(apiRoutes.posts, {
         method: "POST",
         body: JSON.stringify({ body: draft }),
       })

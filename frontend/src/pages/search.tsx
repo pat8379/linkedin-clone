@@ -4,6 +4,7 @@ import { ConnectActions } from "@/components/connect-actions"
 import { PersonAvatar } from "@/components/person-avatar"
 import { EmptyState, ErrorState, LoadingCards } from "@/components/states"
 import { Card, CardContent } from "@/components/ui/card"
+import { apiRoutes } from "@/api/routes"
 import { api } from "@/lib/api"
 import type { PersonCard } from "@/lib/types"
 
@@ -22,7 +23,7 @@ export function SearchPage() {
     }
     setStatus("loading")
     try {
-      setPeople(await api<PersonCard[]>(`/api/search/people?q=${encodeURIComponent(query)}`))
+      setPeople(await api<PersonCard[]>(apiRoutes.searchPeople(query)))
       setStatus("ready")
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Search failed")

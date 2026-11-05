@@ -11,3 +11,5 @@ dist/
 .mypy_cache/
 .ruff_cache/
 .vite/
+.codegraph
+.cursor

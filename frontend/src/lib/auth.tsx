@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react"
+import { apiRoutes } from "@/api/routes"
 import { api, clearToken, getToken, setToken } from "@/lib/api"
 import type { AuthResponse, User } from "@/lib/types"
 
@@ -23,7 +24,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return
     }
     try {
-      setUser(await api<User>("/api/auth/me"))
+      setUser(await api<User>(apiRoutes.auth.me))
     } catch {
       clearToken()
       setUser(null)
