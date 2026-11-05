@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: cove
+      POSTGRES_PASSWORD: cove
+      POSTGRES_DB: cove
+    ports:
+      - "54329:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cove -d cove"]
+      interval: 2s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - cove_pg:/var/lib/postgresql/data
+
+volumes:
+  cove_pg:
