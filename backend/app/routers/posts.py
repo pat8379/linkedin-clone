@@ -159,7 +159,9 @@ def list_comments(
 ) -> list[CommentOut]:
     post = get_visible_post(db, viewer, post_id)
     comments = db.scalars(
-        select(Comment).where(Comment.post_id == post.id).order_by(Comment.created_at.asc())
+        select(Comment)
+        .where(Comment.post_id == post.id)
+        .order_by(Comment.created_at.asc(), Comment.id.asc())
     ).all()
     if not comments:
         return []

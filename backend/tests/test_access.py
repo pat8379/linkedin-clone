@@ -1,3 +1,6 @@
+from sqlalchemy import text
+
+from app.db import get_engine
 from tests.conftest import auth, register
 
 
@@ -124,6 +127,42 @@ def test_only_owner_can_edit_profile_or_delete_post(client):
     assert deleted.status_code == 204
     missing = client.get(f"/api/posts/{post_id}", headers=auth(ada["token"]))
     assert missing.status_code == 404
+
+
+def test_comments_list_oldest_first(client):
+    ada = register(client, "ada@example.com", "Ada Cole")
+    post = client.post(
+        "/api/posts",
+        headers=auth(ada["token"]),
+        json={"body": "A note with a thread"},
+    )
+    assert post.status_code == 201, post.text
+    post_id = post.json()["id"]
+
+    earlier = client.post(
+        f"/api/posts/{post_id}/comments",
+        headers=auth(ada["token"]),
+        json={"body": "Earlier note"},
+    )
+    later = client.post(
+        f"/api/posts/{post_id}/comments",
+        headers=auth(ada["token"]),
+        json={"body": "Later note"},
+    )
+    assert earlier.status_code == 201, earlier.text
+    assert later.status_code == 201, later.text
+
+    listed = client.get(f"/api/posts/{post_id}/comments", headers=auth(ada["token"]))
+    assert listed.status_code == 200, listed.text
+    assert [comment["body"] for comment in listed.json()] == ["Earlier note", "Later note"]
+
+    with get_engine().begin() as conn:
+        conn.execute(text("UPDATE comments SET created_at = now()"))
+
+    tied = client.get(f"/api/posts/{post_id}/comments", headers=auth(ada["token"]))
+    assert tied.status_code == 200, tied.text
+    ids = [comment["id"] for comment in tied.json()]
+    assert ids == sorted(ids)
 
 
 def test_search_matches_headline_and_excludes_self(client):

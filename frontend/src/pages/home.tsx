@@ -45,10 +45,12 @@ function SuggestionList({ people, onChange }: { people: PersonCard[]; onChange: 
 function Comments({
   post,
   viewerId,
+  composerOpen,
   onDelta,
 }: {
   post: Post
   viewerId: string
+  composerOpen: boolean
   onDelta: (delta: number) => void
 }) {
   const [comments, setComments] = useState<Comment[] | null>(null)
@@ -104,7 +106,7 @@ function Comments({
   return (
     <div className="space-y-3">
       {comments.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No comments yet.</p>
+        composerOpen ? <p className="text-sm text-muted-foreground">No comments yet.</p> : null
       ) : (
         <ul className="space-y-3">
           {comments.map((comment) => (
@@ -127,23 +129,26 @@ function Comments({
                   )}
                 </div>
                 <p className="text-sm whitespace-pre-wrap">{comment.body}</p>
+                <p className="text-xs text-muted-foreground">{formatWhen(comment.created_at)}</p>
               </div>
             </li>
           ))}
         </ul>
       )}
-      <form onSubmit={onSubmit} className="flex gap-2">
-        <Textarea
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          placeholder="Add a comment"
-          rows={2}
-          maxLength={1000}
-        />
-        <Button type="submit" disabled={busy || !body.trim()}>
-          Reply
-        </Button>
-      </form>
+      {composerOpen && (
+        <form onSubmit={onSubmit} className="flex gap-2">
+          <Textarea
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            placeholder="Add a comment"
+            rows={2}
+            maxLength={1000}
+          />
+          <Button type="submit" disabled={busy || !body.trim()}>
+            Reply
+          </Button>
+        </form>
+      )}
     </div>
   )
 }
@@ -157,7 +162,7 @@ function PostCard({
   viewerId: string
   onChange: (post: Post) => void
 }) {
-  const [open, setOpen] = useState(false)
+  const [composerOpen, setComposerOpen] = useState(false)
   const [busy, setBusy] = useState(false)
 
   async function toggleLike() {
@@ -222,15 +227,16 @@ function PostCard({
             <ThumbsUp className="size-4" />
             Like
           </Button>
-          <Button variant="ghost" onClick={() => setOpen((value) => !value)}>
+          <Button variant="ghost" onClick={() => setComposerOpen((value) => !value)}>
             <MessageCircle className="size-4" />
             Comment
           </Button>
         </div>
-        {open && (
+        {(composerOpen || post.comment_count > 0) && (
           <Comments
             post={post}
             viewerId={viewerId}
+            composerOpen={composerOpen}
             onDelta={(delta) => onChange({ ...post, comment_count: Math.max(0, post.comment_count + delta) })}
           />
         )}
